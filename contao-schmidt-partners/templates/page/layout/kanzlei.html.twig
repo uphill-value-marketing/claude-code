@@ -1,0 +1,70 @@
+{#
+    Seitenlayout „Kanzlei“ – Dr. Schmidt Partners
+    Variante des Core-Templates @Contao/page/layout.html.twig (Twig-Layout mit Slots).
+
+    Slots (im Seitenlayout unter „Eingebundene Module“ befüllen):
+      logo   – Logo (Inhaltselement „Bild“ aus dem Theme)
+      header – Link „Termin vereinbaren“ (Inhaltselement „Hyperlink“ aus dem Theme)
+      menu   – Inhalt des Overlay-Menüs (Navigation, Sprungmarken, Rechtliches)
+      main   – Artikel
+      footer – Fußbereich
+
+    Nur Struktur und Einbindung von CSS/Schriften stehen hier. Alle Inhalte
+    werden im Backend gepflegt.
+#}
+{% extends '@Contao/page/layout.html.twig' %}
+
+{% block head %}
+    {{ parent() }}
+    <link rel="preload" href="{{ asset('files/_tmpl/fonts/fraunces-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="{{ asset('files/_tmpl/css/kanzlei.css') }}">
+{% endblock %}
+
+{% block body_content %}
+    <a class="skip-main" href="#main">Zum Inhalt springen</a>
+
+    <header class="hdr">
+        <div class="hdr__inner">
+            {% slot logo %}
+                <div class="hdr__logo">{{ slot() }}</div>
+            {% endslot %}
+
+            <div class="hdr__right">
+                {% slot header %}
+                    <div class="hdr__links">{{ slot() }}</div>
+                {% endslot %}
+
+                <button class="burger" type="button" popovertarget="menu" aria-controls="menu" aria-label="Menü öffnen">
+                    <i></i><i></i><i></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <div id="menu" class="menu" popover aria-label="Menü">
+        <div class="menu__bar">
+            <button class="menu__close" type="button" popovertarget="menu" popovertargetaction="hide" aria-label="Menü schließen"></button>
+        </div>
+        {% slot menu %}
+            <div class="menu__inner">{{ slot() }}</div>
+        {% endslot %}
+    </div>
+
+    {% slot main %}
+        <main id="main">{{ slot() }}</main>
+    {% endslot %}
+
+    {% slot footer %}
+        <footer class="ftr">
+            <div class="ftr__inner">{{ slot() }}</div>
+        </footer>
+    {% endslot %}
+
+    <script{{ attrs().setIfExists('nonce', csp_nonce('script-src')) }}>
+        // Overlay-Menü schließen, sobald ein Link darin angeklickt wird (z. B. Sprungmarken auf derselben Seite)
+        document.querySelectorAll('#menu a').forEach(a => a.addEventListener('click', () => {
+            const menu = document.getElementById('menu');
+            if (menu.matches(':popover-open')) menu.hidePopover();
+        }));
+    </script>
+{% endblock %}
